@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ImpactCraft | Admin</title>
+<meta name="robots" content="noindex,nofollow">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--ink:#24132f;--plum:#392344;--gold:#c9a45c;--cream:#f7f3ec;--paper:#fff;--muted:#786f7d;--line:#e8e0e9;--red:#a33d48;--green:#277451}
+*{box-sizing:border-box}body{margin:0;background:#f4f1f5;color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(circle at top right,#5a3b63,transparent 42%),var(--ink)}
+.auth-card{width:min(440px,100%);background:var(--cream);padding:34px;border-radius:20px;box-shadow:0 20px 70px #10081766}.brand{font-family:Georgia,serif;font-size:30px;font-weight:700;letter-spacing:.2px}.brand span{color:var(--gold)}.eyebrow{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);font-weight:700}.auth-card h1{font:26px Georgia,serif;margin:25px 0 6px}.muted{color:var(--muted)}.field{display:grid;gap:6px;margin:13px 0}.field label{font-size:13px;font-weight:700}.field input,.field textarea,.field select,.toolbar input,.toolbar select{width:100%;border:1px solid var(--line);border-radius:9px;padding:11px 12px;background:#fff;color:var(--ink);outline:none}.field textarea{min-height:105px;resize:vertical}.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--gold);box-shadow:0 0 0 3px #c9a45c22}.btn{border:0;border-radius:9px;padding:11px 15px;background:var(--ink);color:white;font-weight:700}.btn:hover{background:var(--plum)}.btn.gold{background:var(--gold);color:var(--ink)}.btn.light{background:#eee8f0;color:var(--ink)}.btn.danger{background:#f8e9eb;color:var(--red)}.btn.small{padding:7px 10px;font-size:12px}.btn.full{width:100%;margin-top:12px}.message{margin:12px 0;padding:10px 12px;border-radius:8px;font-size:13px;background:#eee8f0}.message.error{background:#fae9eb;color:#8b2632}.message.success{background:#e7f4ec;color:#205c3e}
+.app{min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:245px;background:var(--ink);color:#fff;padding:24px 16px;display:flex;flex-direction:column;z-index:5}.sidebar .brand{font-size:25px;padding:0 12px 4px}.sidebar .eyebrow{color:#c8b9ce;padding:0 12px 22px}.nav{display:grid;gap:5px}.nav button{border:0;background:transparent;color:#e9e0ed;text-align:left;padding:11px 12px;border-radius:9px;font-weight:600}.nav button:hover,.nav button.active{background:#ffffff18;color:#fff}.nav button.active{box-shadow:inset 3px 0 var(--gold)}.side-bottom{margin-top:auto;display:grid;gap:10px;padding:12px}.side-bottom small{color:#c8b9ce;overflow-wrap:anywhere}
+.main{margin-left:245px;min-height:100vh}.topbar{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;position:sticky;top:0;z-index:3}.topbar h2{font:23px Georgia,serif;margin:0}.content{padding:28px 30px;max-width:1450px;margin:auto}.section-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:20px}.section-head h1{font:28px Georgia,serif;margin:0}.section-head p{margin:4px 0 0;color:var(--muted)}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:24px}.stat{background:#fff;border:1px solid var(--line);border-radius:13px;padding:18px}.stat small{color:var(--muted);font-weight:600}.stat strong{display:block;font:30px Georgia,serif;margin-top:7px}.panel{background:#fff;border:1px solid var(--line);border-radius:13px;padding:18px;margin-bottom:18px}.panel h3{font:19px Georgia,serif;margin:0 0 14px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:top}th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.7px}td .sub{display:block;color:var(--muted);font-size:12px}.actions{display:flex;gap:6px;flex-wrap:wrap}.pill{display:inline-block;border-radius:30px;padding:3px 9px;background:#eee8f0;font-size:11px;font-weight:700}.pill.published,.pill.paid,.pill.closed{background:#e7f4ec;color:var(--green)}.pill.draft,.pill.new,.pill.overdue{background:#fae9eb;color:#8b2632}.pill.in_progress,.pill.sent{background:#fff3d9;color:#805b14}.toolbar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}.toolbar input{max-width:310px}.empty{padding:28px;text-align:center;color:var(--muted)}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.span2{grid-column:1/-1}.modal-backdrop{position:fixed;inset:0;background:#160d1dcc;z-index:20;display:grid;place-items:center;padding:16px}.modal{background:var(--cream);border-radius:16px;width:min(720px,100%);max-height:90vh;overflow:auto;padding:22px}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.modal-head h2{font:24px Georgia,serif;margin:0}.close{border:0;background:#e9e1eb;border-radius:50%;width:34px;height:34px;font-size:20px}.mobile-menu{display:none}.notice{font-size:12px;color:var(--muted);margin-top:8px}.link{color:#5c3b70;text-decoration:underline;cursor:pointer}.right{display:flex;gap:8px;align-items:center}.footer-note{font-size:12px;color:var(--muted);margin-top:18px}
+@media(max-width:900px){.sidebar{width:215px}.main{margin-left:215px}.cards{grid-template-columns:repeat(2,1fr)}.content{padding:22px 18px}.topbar{padding:0 18px}}
+@media(max-width:650px){.sidebar{transform:translateX(-100%);transition:.2s;width:260px}.sidebar.open{transform:translateX(0)}.main{margin-left:0}.mobile-menu{display:inline-flex}.topbar{height:62px}.content{padding:18px 13px}.cards{gap:9px}.stat{padding:13px}.stat strong{font-size:25px}.section-head{align-items:flex-start;flex-direction:column}.form-grid{grid-template-columns:1fr}.span2{grid-column:auto}.auth-card{padding:25px}}
+</style>
+</head>
+<body>
+<div id="auth" class="auth-wrap">
+ <div class="auth-card">
+  <div class="brand">Impact<span>Craft</span></div><div class="eyebrow">Administrator workspace</div>
+  <h1>Welcome back</h1><p class="muted">Sign in with your authorised administrator account.</p>
+  <form id="loginForm">
+   <div class="field"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" required></div>
+   <div class="field"><label for="password">Password</label><div style="display:flex;gap:6px"><input id="password" type="password" autocomplete="current-password" required style="flex:1"><button class="btn light" type="button" id="togglePass">Show</button></div></div>
+   <button class="btn gold full" id="loginBtn" type="submit">Sign in</button>
+  </form>
+  <button class="link" id="forgot" style="border:0;background:none;padding:14px 0 0">Forgot your password?</button>
+  <div id="authMsg" aria-live="polite"></div>
+  <p class="notice">Access is restricted to approved ImpactCraft administrators. There is no public registration.</p>
+ </div>
+</div>
+<div id="app" class="app hidden">
+ <aside id="sidebar" class="sidebar">
+  <div class="brand">Impact<span>Craft</span></div><div class="eyebrow">Admin workspace</div>
+  <nav class="nav" id="nav">
+   <button class="active" data-page="dashboard">◫ &nbsp; Dashboard</button>
+   <button data-page="articles">▤ &nbsp; Blog articles</button>
+   <button data-page="enquiries">✉ &nbsp; Enquiries</button>
+   <button data-page="resources">▣ &nbsp; Resources & products</button>
+   <button data-page="invoices">▧ &nbsp; Invoices</button>
+   <button data-page="payments">↗ &nbsp; Payments</button>
+   <button data-page="settings">⚙ &nbsp; Business settings</button>
+   <button data-page="account">♙ &nbsp; Account & security</button>
+  </nav>
+  <div class="side-bottom"><small id="signedEmail"></small><button class="btn light" id="signOut">Sign out</button></div>
+ </aside>
+ <main class="main">
+  <header class="topbar"><div class="right"><button class="btn light mobile-menu" id="menuBtn">☰</button><h2 id="pageTitle">Dashboard</h2></div><span class="eyebrow">ImpactCraft</span></header>
+  <div class="content" id="view"></div>
+ </main>
+</div>
+<div id="modalRoot"></div>
+<script>
+(() => {
+ const SUPABASE_URL = 'https://xqoyfbqczelkzxfwuqcm.supabase.co';
+ const SUPABASE_KEY = 'sb_publishable_G9rgNAX_b7-GgAIZvKGsDQ_5sebEV1i';
+ const { createClient } = supabase;
+ const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+ const $ = s => document.querySelector(s);
+ const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const money = n => 'KES ' + Number(n||0).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const date = v => v ? new Date(v).toLocaleDateString('en-KE',{day:'2-digit',month:'short',year:'numeric'}) : '—';
+ const slugify = s => String(s||'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+ let currentUser=null, profile=null, page='dashboard', invoiceCache=[];
+ function msg(target,text,type=''){ const el=$(target); if(el) el.innerHTML=`<div class="message ${type}">${esc(text)}</div>`; }
+ async function checkAdmin(){
+  const {data:{session}}=await db.auth.getSession();
+  if(!session){showAuth();return false}
+  const {data:{user},error:userErr}=await db.auth.getUser();
+  if(userErr||!user){await db.auth.signOut();showAuth();return false}
+  const {data:p,error}=await db.from('profiles').select('full_name,role').eq('id',user.id).single();
+  if(error||!p||p.role!=='admin'){await db.auth.signOut();showAuth('This account does not have administrator access.');return false}
+  currentUser=user;profile=p;showApp();return true;
+ }
+ function showAuth(message=''){ $('#auth').classList.remove('hidden');$('#app').classList.add('hidden');if(message)msg('#authMsg',message,'error'); }
+ function showApp(){ $('#auth').classList.add('hidden');$('#app').classList.remove('hidden');$('#signedEmail').textContent=currentUser.email||profile.full_name; }
+ $('#togglePass').onclick=()=>{const p=$('#password');p.type=p.type==='password'?'text':'password';$('#togglePass').textContent=p.type==='password'?'Show':'Hide'};
+ $('#loginForm').onsubmit=async e=>{e.preventDefault();const b=$('#loginBtn');b.disabled=true;b.textContent='Signing in…';$('#authMsg').innerHTML='';
+  const {error}=await db.auth.signInWithPassword({email:$('#email').value.trim(),password:$('#password').value});
+  b.disabled=false;b.textContent='Sign in';
+  if(error){msg('#authMsg',error.message,'error');return}
+  await checkAdmin();
+ };
+ $('#forgot').onclick=async()=>{const email=$('#email').value.trim();if(!email){msg('#authMsg','Enter your email address first.','error');return}
+  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname+'?reset=1'});
+  msg('#authMsg',error?error.message:'If the account is registered, a password reset email will be sent. Password reset requires this page URL to be added to Supabase Auth Redirect URLs.',error?'error':'success');
+ };
+ $('#signOut').onclick=async()=>{await db.auth.signOut();currentUser=null;showAuth()};
+ $('#menuBtn').onclick=()=>$('#sidebar').classList.toggle('open');
+ $('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(b)navigate(b.dataset.page)});
+ function navigate(p){page=p;$('#sidebar').classList.remove('open');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));const titles={dashboard:'Dashboard',articles:'Blog articles',enquiries:'Enquiries',resources:'Resources & products',invoices:'Invoices',payments:'Payments',settings:'Business settings',account:'Account & security'};$('#pageTitle').textContent=titles[p]||'Dashboard';renderPage();}
+ async function renderPage(){const v=$('#view');v.innerHTML='<div class="panel">Loading…</div>';try{
+  if(page==='dashboard')await dashboard(v);
+  if(page==='articles')await articles(v);
+  if(page==='enquiries')await enquiries(v);
+  if(page==='resources')await resources(v);
+  if(page==='invoices')await invoices(v);
+  if(page==='payments')await payments(v);
+  if(page==='settings')await settings(v);
+  if(page==='account')account(v);
+ }catch(e){v.innerHTML=`<div class="message error">${esc(e.message||e)}</div><p class="notice">Check your Supabase table names, RLS policies and Storage bucket permissions.</p>`}}
+ async function rows(table,select='*',order='created_at'){const q=db.from(table).select(select).order(order,{ascending:false});const {data,error}=await q;if(error)throw error;return data||[]}
+ async function dashboard(v){
+  const [a,e,r,i,p]=await Promise.all([rows('articles','id,status','created_at'),rows('enquiries','id,status','created_at'),rows('resources','id,is_published','created_at'),rows('invoices','id,total,status','created_at'),rows('payments','id,amount','created_at')]);
+  const total=p.reduce((s,x)=>s+Number(x.amount||0),0),out=i.filter(x=>!['paid','cancelled'].includes(x.status)).reduce((s,x)=>s+Number(x.total||0),0);
+  v.innerHTML=`<div class="section-head"><div><h1>Good to see you, ${esc(profile.full_name||'Administrator')}</h1><p>Here is the current overview of your ImpactCraft workspace.</p></div><button class="btn gold" data-go="articles">Create an article</button></div>
+  <div class="cards">${stat('Published articles',a.filter(x=>x.status==='published').length)}${stat('New enquiries',e.filter(x=>x.status==='new').length)}${stat('Published resources',r.filter(x=>x.is_published).length)}${stat('Invoices to follow up',i.filter(x=>['sent','overdue'].includes(x.status)).length)}</div>
+  <div class="cards">${stat('Payments recorded',money(total))}${stat('Outstanding invoice value',money(out))}${stat('Total invoices',i.length)}${stat('Draft articles',a.filter(x=>x.status==='draft').length)}</div>
+  <div class="panel"><h3>Quick actions</h3><div class="actions"><button class="btn" data-go="articles">Write an article</button><button class="btn light" data-go="enquiries">Review enquiries</button><button class="btn light" data-go="invoices">Create an invoice</button><button class="btn light" data-go="resources">Add a resource</button></div></div>
+  <p class="footer-note">Figures reflect records currently available to this administrator account. They are not independently reconciled with bank or payment-provider records.</p>`;
+  v.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>navigate(b.dataset.go));
+ }
+ function stat(label,value){return `<div class="stat"><small>${esc(label)}</small><strong>${esc(value)}</strong></div>`}
+ function head(title,desc,button=''){return `<div class="section-head"><div><h1>${title}</h1><p>${desc}</p></div>${button}</div>`}
+ function table(headers,body){return `<div class="panel"><div class="table-wrap"><table><thead><tr>${headers.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${body||`<tr><td colspan="${headers.length}" class="empty">No records found.</td></tr>`}</tbody></table></div></div>`}
+ function pill(s){return `<span class="pill ${esc(s)}">${esc(String(s||'').replace('_',' '))}</span>`}
+ function openModal(title,body,submitText='Save'){ $('#modalRoot').innerHTML=`<div class="modal-backdrop" id="backdrop"><div class="modal"><div class="modal-head"><h2>${title}</h2><button class="close" id="closeModal">×</button></div>${body}<div id="modalMsg"></div><div class="actions" style="justify-content:flex-end;margin-top:16px"><button class="btn light" id="cancelModal">Cancel</button><button class="btn gold" id="saveModal">${submitText}</button></div></div></div>`;$('#closeModal').onclick=$('#cancelModal').onclick=closeModal;$('#backdrop').onclick=e=>{if(e.target.id==='backdrop')closeModal()};return $('#saveModal')}
+ function closeModal(){$('#modalRoot').innerHTML=''}
+
+ async function uploadImpactCraftImage(file,folder){
+  if(!file)return null;
+  if(!file.type||!file.type.startsWith('image/'))throw new Error('Please choose an image file.');
+  if(file.size>5*1024*1024)throw new Error('Cover images must be 5 MB or smaller.');
+  const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+  const path=`${folder}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
+  const {data,error}=await db.storage.from('impactcraft-images').upload(path,file,{upsert:false,contentType:file.type});
+  if(error)throw new Error('Image upload failed: '+error.message);
+  const {data:pub}=db.storage.from('impactcraft-images').getPublicUrl(data.path);
+  if(!pub?.publicUrl)throw new Error('Image uploaded, but its public URL could not be created.');
+  return pub.publicUrl;
+ }
+
+ function val(id){return document.getElementById(id)?.value?.trim()||''}
+ async function articles(v){
+  const data=await rows('articles');v.innerHTML=head('Blog articles','Create, edit and publish content for the ImpactCraft website.','<button class="btn gold" id="newArticle">+ New article</button>')+`<div class="toolbar"><input id="filter" placeholder="Search title or category"></div><div id="articleTable"></div>`;
+  const draw=()=>{$('#articleTable').innerHTML=table(['Article','Category','Status','Published','Actions'],data.filter(x=>(x.title+' '+(x.category||'')).toLowerCase().includes($('#filter').value.toLowerCase())).map(x=>`<tr><td><b>${esc(x.title)}</b><span class="sub">${esc(x.slug)}</span></td><td>${esc(x.category||'—')}</td><td>${pill(x.status)}</td><td>${date(x.published_at)}</td><td><div class="actions"><button class="btn small light" data-edit="${x.id}">Edit</button><button class="btn small danger" data-del="${x.id}">Delete</button></div></td></tr>`).join(''))};
+  $('#filter').oninput=draw;draw();$('#newArticle').onclick=()=>articleForm();
+  $('#articleTable').onclick=async e=>{const id=e.target.dataset.edit||e.target.dataset.del;if(!id)return;const x=data.find(z=>String(z.id)===id);if(e.target.dataset.edit)articleForm(x);else if(confirm('Delete this article permanently?')){const {error}=await db.from('articles').delete().eq('id',id);if(error)alert(error.message);else renderPage()}};
+ }
+ function articleForm(x={}){
+  const save=openModal(x.id?'Edit article':'New article',`<form id="recordForm"><div class="form-grid">
+  <div class="field span2"><label>Article title *</label><input id="f_title" required value="${esc(x.title||'')}"></div>
+  <div class="field"><label>Slug</label><input id="f_slug" value="${esc(x.slug||'')}" placeholder="Generated from title if blank"></div>
+  <div class="field"><label>Category</label><select id="f_category">${['Public Health & Prevention','Nutrition & Healthy Living',"Women's Health",'Community Health','Monitoring, Evaluation & Learning','Data, Technology & Digital Health','Programme Stories & Lessons Learned'].map(c=>`<option ${x.category===c?'selected':''}>${c}</option>`).join('')}</select></div>
+  <div class="field span2"><label>Short excerpt</label><textarea id="f_excerpt">${esc(x.excerpt||'')}</textarea></div>
+  <div class="field span2"><label>Article content (plain text or Markdown)</label><textarea id="f_content" style="min-height:220px">${esc(x.content||'')}</textarea></div>
+  <div class="field span2"><label>Featured image URL</label><input id="f_image" type="url" value="${esc(x.featured_image_url||'')}"></div>
+  <div class="field"><label>Status</label><select id="f_status"><option value="draft" ${x.status==='draft'?'selected':''}>Draft</option><option value="published" ${x.status==='published'?'selected':''}>Published</option></select></div>
+  </div></form>`);
+  $('#f_title').oninput=()=>{if(!val('f_slug'))$('#f_slug').value=slugify(val('f_title'))};
+  save.onclick=async()=>{const title=val('f_title');if(!title){alert('Article title is required.');return}
+   const status=val('f_status'),payload={title,slug:val('f_slug')||slugify(title),category:val('f_category'),excerpt:val('f_excerpt'),content:val('f_content'),featured_image_url:val('f_image')||null,status,published_at:status==='published'?(x.published_at||new Date().toISOString()):null};
+   if(!x.id)payload.created_by=currentUser.id;
+   const {error}=x.id?await db.from('articles').update(payload).eq('id',x.id):await db.from('articles').insert(payload);
+   if(error)alert(error.message);else{closeModal();renderPage()}
+  };
+ }
+ async function enquiries(v){
+  const data=await rows('enquiries');v.innerHTML=head('Enquiries','Review messages submitted through your website. Select Reply to email a client directly from this dashboard.')+`<div class="toolbar"><input id="filter" placeholder="Search name, email or subject"><select id="statusFilter"><option value="">All statuses</option><option>new</option><option>in_progress</option><option>closed</option></select></div><div id="enquiryTable"></div>`;
+  const draw=()=>{$('#enquiryTable').innerHTML=table(['Contact','Subject & message','Received','Status','Actions'],data.filter(x=>(x.name+' '+x.email+' '+x.subject).toLowerCase().includes($('#filter').value.toLowerCase())&&(!$('#statusFilter').value||x.status===$('#statusFilter').value)).map(x=>`<tr><td><b>${esc(x.name)}</b><span class="sub">${esc(x.email)}</span></td><td><b>${esc(x.subject||'General enquiry')}</b><span class="sub">${esc(x.message)}</span></td><td>${date(x.created_at)}</td><td>${pill(x.status)}</td><td><div class="actions"><select data-status="${x.id}" aria-label="Update status"><option value="new" ${x.status==='new'?'selected':''}>New</option><option value="in_progress" ${x.status==='in_progress'?'selected':''}>In progress</option><option value="closed" ${x.status==='closed'?'selected':''}>Closed</option></select><button class="btn small gold" data-reply="${x.id}">Reply</button><button class="btn small danger" data-del="${x.id}">Delete</button></div></td></tr>`).join(''))};
+  $('#filter').oninput=draw;$('#statusFilter').onchange=draw;draw();
+  $('#enquiryTable').onchange=async e=>{const id=e.target.dataset.status;if(!id)return;const {error}=await db.from('enquiries').update({status:e.target.value}).eq('id',id);if(error)alert(error.message);else{const x=data.find(z=>String(z.id)===id);x.status=e.target.value;draw()}};
+  $('#enquiryTable').onclick=async e=>{const rid=e.target.dataset.reply,did=e.target.dataset.del;if(rid){const x=data.find(z=>String(z.id)===rid);if(x)replyForm(x);}if(did&&confirm('Delete this enquiry?')){const {error}=await db.from('enquiries').delete().eq('id',did);if(error)alert(error.message);else renderPage()}};
+ }
+ function replyForm(x){
+  const save=openModal('Reply to '+esc(x.name),`<p><b>To:</b> ${esc(x.email)}<br><b>Subject:</b> Re: ImpactCraft enquiry — ${esc(x.subject||'General enquiry')}</p><div class="field"><label>Your reply *</label><textarea id="replyBody" required placeholder="Write your response to the client…"></textarea></div><p class="notice">The reply is sent using the verified ImpactCraft sender address and saved in the enquiry communication history.</p>`, 'Send reply');
+  save.onclick=async()=>{const reply=val('replyBody');if(!reply){alert('Write a reply first.');return;}save.disabled=true;save.textContent='Sending…';
+   try{const {data,error}=await db.functions.invoke('send-enquiry-reply',{body:{enquiry_id:x.id,reply}});if(error)throw error;if(!data?.success)throw new Error(data?.error||'Email could not be sent.');closeModal();alert('Reply sent successfully.');renderPage();}
+   catch(err){alert(err.message||'Could not send reply.');save.disabled=false;save.textContent='Send reply';}
+  };
+ }
+ async function resources(v){
+  let resourceRows=[],productRows=[],productLinkRows=[];
+  try{[resourceRows,productRows,productLinkRows]=await Promise.all([rows('resources'),rows('shop_products'),rows('shop_product_links')]);}
+  catch(err){if(String(err.message||'').includes('shop_products')){resourceRows=await rows('resources');productRows=[];productLinkRows=[];}else throw err;}
+  productRows.forEach(p=>p.shop_product_links=productLinkRows.filter(l=>l.product_id===p.id));
+  v.innerHTML=head('Resources & products','Manage free downloads separately from paid products with purchase links on external platforms.')+
+   `<div class="panel"><div class="section-head"><div><h3>Free resources</h3><p class="muted">Upload downloadable PDFs, Word documents and Excel templates. These appear in Resources & Templates.</p></div><button class="btn gold" id="newResource">+ Add free resource</button></div><div id="resourceTable"></div></div>
+    <div class="panel"><div class="section-head"><div><h3>Shop products</h3><p class="muted">Add paid guides and ebooks with prices, covers and multiple external purchase links. Payments happen on the selected platform.</p></div><button class="btn gold" id="newShopProduct">+ Add shop product</button></div><div id="shopProductTable"></div></div>`;
+  const resourceHtml=resourceRows.map(x=>`<tr><td><b>${esc(x.title)}</b><span class="sub">${esc(x.description||'')}</span>${x.cover_image_url?'<span class="sub">Cover image added</span>':''}</td><td>${esc(x.category||'—')}</td><td>${x.is_published?pill('published'):pill('draft')}</td><td><div class="actions"><button class="btn small light" data-resource-edit="${x.id}">Edit</button><button class="btn small light" data-resource-file="${x.id}">Get file link</button><button class="btn small danger" data-resource-del="${x.id}">Delete</button></div></td></tr>`).join('');
+  $('#resourceTable').innerHTML=table(['Resource','Category','Visibility','Actions'],resourceHtml||'<tr><td colspan="4">No free resources added yet.</td></tr>');
+  const productHtml=productRows.map(x=>`<tr><td><b>${esc(x.title)}</b><span class="sub">${esc(x.description||'')}</span>${x.cover_image_url?'<span class="sub">Cover image added</span>':''}</td><td>${money(x.price)}</td><td>${(x.shop_product_links||[]).map(l=>`<a class="link" href="${esc(l.purchase_url)}" target="_blank" rel="noopener">${esc(l.sales_platform.replaceAll('_',' '))} ↗</a>`).join('<br>')||'—'}</td><td>${x.is_published?pill('published'):pill('draft')}</td><td><div class="actions"><button class="btn small light" data-product-edit="${x.id}">Edit</button><button class="btn small danger" data-product-del="${x.id}">Delete</button></div></td></tr>`).join('');
+  $('#shopProductTable').innerHTML=table(['Product','Price','Purchase links','Visibility','Actions'],productHtml||'<tr><td colspan="5">No shop products added yet.</td></tr>');
+  $('#newResource').onclick=()=>resourceForm();$('#newShopProduct').onclick=()=>shopProductForm();
+  $('#resourceTable').onclick=async e=>{const id=e.target.dataset.resourceEdit||e.target.dataset.resourceDel||e.target.dataset.resourceFile;if(!id)return;const x=resourceRows.find(z=>String(z.id)===id);
+   if(e.target.dataset.resourceEdit)resourceForm(x);
+   else if(e.target.dataset.resourceFile){if(!x.file_path){alert('No file has been uploaded for this resource.');return}const {data:d,error}=await db.storage.from('impactcraft-files').createSignedUrl(x.file_path,3600);if(error)alert(error.message);else{await navigator.clipboard.writeText(d.signedUrl).catch(()=>{});alert('A private download link valid for 1 hour has been generated.');}}
+   else if(confirm('Delete this resource record? Stored files and covers will not automatically be deleted.')){const {error}=await db.from('resources').delete().eq('id',id);if(error)alert(error.message);else renderPage()}
+  };
+  $('#shopProductTable').onclick=async e=>{const id=e.target.dataset.productEdit||e.target.dataset.productDel;if(!id)return;const x=productRows.find(z=>String(z.id)===id);if(e.target.dataset.productEdit)shopProductForm(x);else if(confirm('Delete this shop product listing? Its cover image will not automatically be deleted.')){const {error}=await db.from('shop_products').delete().eq('id',id);if(error)alert(error.message);else renderPage()}};
+ }
+ function resourceForm(x={}){
+  const save=openModal(x.id?'Edit free resource':'Add free resource',`<form id="recordForm"><div class="form-grid">
+   <div class="field span2"><label>Title *</label><input id="r_title" required value="${esc(x.title||'')}"></div>
+   <div class="field"><label>Category</label><select id="r_category"><option value="Public Health">Public Health</option><option value="Nutrition">Nutrition</option><option value="M&E">M&E</option><option value="Planning">Planning</option><option value="Other">Other</option></select></div>
+   <div class="field span2"><label>Description</label><textarea id="r_description">${esc(x.description||'')}</textarea></div>
+   <div class="field span2"><label>Upload resource file (PDF, DOCX, XLSX)</label><input id="r_file" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv"><small class="notice">${x.file_path?'Current file: '+esc(x.file_path):'No file uploaded yet.'} Private bucket: impactcraft-files.</small></div>
+   <div class="field span2"><label>Upload cover image (optional)</label><input id="r_cover_file" type="file" accept="image/*"><small class="notice">${x.cover_image_url?'A cover is currently saved. Upload another to replace it.':'JPG, PNG, WebP or GIF; maximum 5 MB.'} Public bucket: impactcraft-images.</small></div>
+   <div class="field span2"><label>Or use an existing cover image URL</label><input id="r_cover" type="url" value="${esc(x.cover_image_url||'')}" placeholder="https://…"></div>
+   <div class="field"><label>Publish on website</label><select id="r_published"><option value="false" ${!x.is_published?'selected':''}>No — draft</option><option value="true" ${x.is_published?'selected':''}>Yes — published</option></select></div>
+  </div></form>`);
+  $('#r_category').value=x.category||'Public Health';
+  save.onclick=async()=>{const title=val('r_title');if(!title){alert('Title is required.');return}save.disabled=true;save.textContent='Saving…';try{
+   let file_path=x.file_path||null;const file=$('#r_file').files[0];if(file){const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const path=`resources/${Date.now()}-${safe}`;const {data,error}=await db.storage.from('impactcraft-files').upload(path,file,{upsert:false});if(error)throw new Error('Resource upload failed: '+error.message);file_path=data.path;}
+   let cover_image_url=val('r_cover')||x.cover_image_url||null;const coverFile=$('#r_cover_file').files[0];if(coverFile)cover_image_url=await uploadImpactCraftImage(coverFile,'resources');
+   const payload={title,description:val('r_description'),category:val('r_category'),file_path,cover_image_url,is_published:val('r_published')==='true'};
+   const {error}=x.id?await db.from('resources').update(payload).eq('id',x.id):await db.from('resources').insert(payload);if(error)throw error;closeModal();renderPage();
+  }catch(err){alert(err.message||'Could not save this resource.');save.disabled=false;save.textContent='Save'}};
+ }
+ async function shopProductForm(x={}){
+  let existingLinks=[];
+  if(x.id){const {data,error}=await db.from('shop_product_links').select('*').eq('product_id',x.id);if(error){alert('Could not load this product’s purchase links: '+error.message);return;}existingLinks=data||[];}
+  const linkFor=platform=>existingLinks.find(l=>l.sales_platform===platform)?.purchase_url||'';
+  const save=openModal(x.id?'Edit shop product':'Add shop product',`<form id="recordForm"><div class="form-grid">
+   <div class="field span2"><label>Product / guide title *</label><input id="p_title" required value="${esc(x.title||'')}" placeholder="e.g. Everyday Women's Health"></div>
+   <div class="field"><label>Reference price (KES) *</label><input id="p_price" type="number" min="0" step="1" required value="${esc(x.price??'')}" placeholder="500"></div>
+   <div class="field"><label>Visibility</label><select id="p_published"><option value="false" ${!x.is_published?'selected':''}>Draft — hidden from website</option><option value="true" ${x.is_published?'selected':''}>Published — show in Shop</option></select></div>
+   <div class="field span2"><label>Description</label><textarea id="p_description" placeholder="Explain what the guide includes and who it is for.">${esc(x.description||'')}</textarea></div>
+   <div class="field span2"><label>Upload cover image</label><input id="p_cover_file" type="file" accept="image/*"><small class="notice">${x.cover_image_url?'A cover is currently saved. Upload another to replace it.':'JPG, PNG, WebP or GIF; maximum 5 MB.'} Public bucket: impactcraft-images.</small></div>
+   <div class="field span2"><label>Or use an existing cover image URL</label><input id="p_cover_url" type="url" value="${esc(x.cover_image_url||'')}" placeholder="https://…"></div>
+   <div class="field span2"><h3>Where can customers buy this product?</h3><small class="notice">Add one or more HTTPS purchase links. Customers pay on the external platform, not on ImpactCraft.</small></div>
+   <div class="field span2"><label>Selar URL</label><input id="p_selar" type="url" value="${esc(linkFor('selar')||x.selar_url||'')}" placeholder="https://selar.com/…"></div>
+   <div class="field span2"><label>Amazon KDP / Amazon book URL</label><input id="p_amazon_kdp" type="url" value="${esc(linkFor('amazon_kdp'))}" placeholder="https://www.amazon.com/dp/…"></div>
+   <div class="field span2"><label>Booklovers Namibia URL</label><input id="p_booklovers_namibia" type="url" value="${esc(linkFor('booklovers_namibia'))}" placeholder="https://…"></div>
+   <div class="field span2"><label>Other platform URL (optional)</label><input id="p_other" type="url" value="${esc(linkFor('other'))}" placeholder="https://…"></div>
+  </div></form>`, 'Save product');
+  save.onclick=async()=>{const title=val('p_title'),price=Number(val('p_price'));const platforms=[['selar','p_selar','Buy on Selar'],['amazon_kdp','p_amazon_kdp','Buy on Amazon'],['booklovers_namibia','p_booklovers_namibia','Buy from Booklovers'],['other','p_other','Buy product']];const links=platforms.map(([platform,id,label])=>({platform,url:val(id),label})).filter(l=>l.url);
+   if(!title||!val('p_price')||!Number.isFinite(price)||price<0){alert('Enter a product title and a valid reference price.');return;}
+   if(!links.length){alert('Add at least one external purchase link.');return;}
+   if(links.some(l=>!/^https:\/\//i.test(l.url))){alert('All purchase links must start with https://');return;}
+   if(links.some(l=>l.platform==='selar'&&!/^https:\/\/(www\.)?selar\.com\//i.test(l.url))){alert('Enter a valid Selar HTTPS URL.');return;}
+   if(links.some(l=>l.platform==='amazon_kdp'&&!/^https:\/\/(www\.)?(amazon\.[a-z.]+|amzn\.to)\//i.test(l.url))){alert('Enter a valid Amazon or amzn.to HTTPS URL.');return;}
+   save.disabled=true;save.textContent='Saving…';try{
+    let cover_image_url=val('p_cover_url')||x.cover_image_url||null;const coverFile=$('#p_cover_file').files[0];if(coverFile)cover_image_url=await uploadImpactCraftImage(coverFile,'shop');
+    const payload={title,description:val('p_description'),price,selar_url:links.find(l=>l.platform==='selar')?.url||null,cover_image_url,is_published:val('p_published')==='true'};
+    let productId=x.id;
+    if(x.id){const {error}=await db.from('shop_products').update(payload).eq('id',x.id);if(error)throw error;}
+    else{payload.created_by=currentUser.id;const {data,error}=await db.from('shop_products').insert(payload).select('id').single();if(error)throw error;productId=data.id;}
+    const allowed=platforms.map(p=>p[0]);
+    for(const platform of allowed){if(!links.some(l=>l.platform===platform)){const {error}=await db.from('shop_product_links').delete().eq('product_id',productId).eq('sales_platform',platform);if(error)throw error;}}
+    const linkPayload=links.map((l,i)=>({product_id:productId,sales_platform:l.platform,purchase_url:l.url,button_label:l.label,is_primary:i===0,display_order:i}));
+    const {error:linkError}=await db.from('shop_product_links').upsert(linkPayload,{onConflict:'product_id,sales_platform'});if(linkError)throw linkError;
+    closeModal();renderPage();
+   }catch(err){alert(err.message||'Could not save this product.');save.disabled=false;save.textContent='Save product'};
+  };
+ }
+ async function invoices(v){
+  const data=await rows('invoices');invoiceCache=data;v.innerHTML=head('Invoices','Prepare invoices and track their payment status.','<button class="btn gold" id="newInvoice">+ Create invoice</button>')+`<div id="invoiceTable"></div>`;
+  $('#invoiceTable').innerHTML=table(['Invoice','Client','Due date','Total','Status','Actions'],data.map(x=>`<tr><td><b>${esc(x.invoice_number)}</b><span class="sub">Issued ${date(x.issue_date)}</span></td><td>${esc(x.client_name)}<span class="sub">${esc(x.client_email)}</span></td><td>${date(x.due_date)}</td><td>${money(x.total)}</td><td>${pill(x.status)}</td><td><div class="actions"><button class="btn small light" data-pdf="${x.id}">PDF</button><button class="btn small light" data-status="${x.id}">Status</button></div></td></tr>`).join(''));
+  $('#newInvoice').onclick=()=>invoiceForm();
+  $('#invoiceTable').onclick=async e=>{const id=e.target.dataset.pdf||e.target.dataset.status;if(!id)return;const x=data.find(z=>String(z.id)===id);if(e.target.dataset.pdf)await makeInvoicePdf(x);else statusInvoice(x)};
+ }
+ function invoiceForm(){
+  const save=openModal('Create invoice',`<form id="recordForm"><div class="form-grid">
+  <div class="field"><label>Invoice number *</label><input id="i_number" required value="IC-${new Date().getFullYear()}-${String(Date.now()).slice(-5)}"></div>
+  <div class="field"><label>Client name *</label><input id="i_client" required></div>
+  <div class="field"><label>Client email</label><input id="i_email" type="email"></div>
+  <div class="field"><label>Issue date</label><input id="i_issue" type="date" value="${new Date().toISOString().slice(0,10)}"></div>
+  <div class="field"><label>Due date</label><input id="i_due" type="date"></div>
+  <div class="field"><label>Tax (KES)</label><input id="i_tax" type="number" min="0" step=".01" value="0"></div>
+  <div class="field span2"><label>Line items (one per line: description | quantity | unit price)</label><textarea id="i_items" placeholder="M&E tool development | 1 | 12000\nTraining session | 1 | 20000">Service | 1 | 0</textarea></div>
+  <div class="field span2"><label>Notes / payment instructions</label><textarea id="i_notes"></textarea></div>
+  </div></form><p class="notice">Amounts are stored in KES. Add payment details in your notes; this dashboard does not collect card or mobile-money payments.</p>`);
+  save.onclick=async()=>{if(!val('i_number')||!val('i_client')){alert('Invoice number and client name are required.');return}
+   const lines=val('i_items').split('\n').map(s=>s.split('|').map(t=>t.trim())).filter(a=>a[0]);
+   const items=lines.map(a=>({description:a[0],quantity:Number(a[1]||1),unit_price:Number(a[2]||0),amount:Number(a[1]||1)*Number(a[2]||0)}));
+   if(items.some(a=>!Number.isFinite(a.quantity)||!Number.isFinite(a.unit_price)||a.quantity<=0||a.unit_price<0)){alert('Check line item quantities and prices.');return}
+   const subtotal=items.reduce((s,x)=>s+x.amount,0),tax=Number(val('i_tax')||0),total=subtotal+tax;
+   const payload={invoice_number:val('i_number'),client_name:val('i_client'),client_email:val('i_email')||null,issue_date:val('i_issue')||null,due_date:val('i_due')||null,subtotal,tax,total,status:'draft',notes:val('i_notes')};
+   const {data,error}=await db.from('invoices').insert(payload).select().single();if(error){alert(error.message);return}
+   const {error:itemError}=await db.from('invoice_items').insert(items.map(x=>({...x,invoice_id:data.id})));
+   if(itemError){alert('Invoice saved, but its line items could not be saved: '+itemError.message);return}
+   closeModal();renderPage();
+  };
+ }
+ async function statusInvoice(x){const s=prompt('Enter status: draft, sent, paid, overdue, cancelled',x.status);if(!s)return;const allowed=['draft','sent','paid','overdue','cancelled'];if(!allowed.includes(s)){alert('Invalid status.');return}const {error}=await db.from('invoices').update({status:s}).eq('id',x.id);if(error)alert(error.message);else renderPage()}
+ async function makeInvoicePdf(x){
+  const [{data:items,error}, {data:settings}]=await Promise.all([db.from('invoice_items').select('*').eq('invoice_id',x.id),db.from('business_settings').select('*').eq('id',1).maybeSingle()]);
+  if(error){alert(error.message);return}
+  const {jsPDF}=window.jspdf;const pdf=new jsPDF();const business=settings?.business_name||'ImpactCraft';
+  pdf.setTextColor(36,19,47);pdf.setFontSize(22);pdf.text(business,18,22);pdf.setFontSize(10);pdf.text(settings?.tagline||'Health knowledge. Better decisions.',18,29);
+  pdf.setFontSize(18);pdf.text('INVOICE',145,22);pdf.setFontSize(10);pdf.text(`Invoice: ${x.invoice_number}`,145,30);pdf.text(`Status: ${x.status}`,145,36);
+  pdf.text(`Bill to: ${x.client_name}`,18,52);pdf.text(`Email: ${x.client_email||'—'}`,18,59);pdf.text(`Issue date: ${date(x.issue_date)}`,18,69);pdf.text(`Due date: ${date(x.due_date)}`,18,76);
+  let y=94;pdf.setFillColor(57,35,68);pdf.setTextColor(255,255,255);pdf.rect(18,y-7,174,10,'F');pdf.text('Description',21,y);pdf.text('Qty',128,y);pdf.text('Unit price',145,y);pdf.text('Amount',174,y);
+  pdf.setTextColor(36,19,47);y+=12;(items||[]).forEach(it=>{if(y>260){pdf.addPage();y=25}pdf.text(String(it.description||'').slice(0,55),21,y);pdf.text(String(it.quantity),130,y);pdf.text(Number(it.unit_price).toFixed(2),145,y);pdf.text(Number(it.amount).toFixed(2),174,y);y+=9});
+  y+=8;pdf.text(`Subtotal: ${money(x.subtotal)}`,140,y);y+=8;pdf.text(`Tax: ${money(x.tax)}`,140,y);y+=9;pdf.setFontSize(13);pdf.text(`TOTAL: ${money(x.total)}`,140,y);y+=18;
+  pdf.setFontSize(9);if(x.notes)pdf.text(pdf.splitTextToSize('Notes: '+x.notes,170),18,y);pdf.save(`${x.invoice_number||'ImpactCraft-invoice'}.pdf`);
+ }
+ async function payments(v){
+  const [data,inv]=await Promise.all([rows('payments'),rows('invoices','id,invoice_number,client_name,total,status','created_at')]);invoiceCache=inv;
+  v.innerHTML=head('Payments','Record payments received and link them to invoices.','<button class="btn gold" id="newPayment">+ Record payment</button>')+`<div id="paymentTable"></div>`;
+  $('#paymentTable').innerHTML=table(['Date','Invoice','Amount','Method','Reference','Notes'],data.map(x=>{const i=inv.find(z=>z.id===x.invoice_id);return `<tr><td>${date(x.payment_date)}</td><td>${esc(i?.invoice_number||'—')}<span class="sub">${esc(i?.client_name||'')}</span></td><td>${money(x.amount)}</td><td>${esc(x.payment_method||'—')}</td><td>${esc(x.transaction_reference||'—')}</td><td>${esc(x.notes||'')}</td></tr>`}).join(''));
+  $('#newPayment').onclick=()=>paymentForm(inv);
+ }
+ function paymentForm(inv){
+  const save=openModal('Record payment',`<form id="recordForm"><div class="field"><label>Invoice *</label><select id="p_invoice">${inv.map(x=>`<option value="${x.id}">${esc(x.invoice_number)} — ${esc(x.client_name)} (${money(x.total)})</option>`).join('')}</select></div>
+  <div class="form-grid"><div class="field"><label>Amount (KES) *</label><input id="p_amount" type="number" min=".01" step=".01" required></div><div class="field"><label>Payment date</label><input id="p_date" type="date" value="${new Date().toISOString().slice(0,10)}"></div>
+  <div class="field"><label>Payment method</label><input id="p_method" placeholder="Bank transfer, M-Pesa, cash"></div><div class="field"><label>Transaction reference</label><input id="p_ref"></div>
+  <div class="field span2"><label>Notes</label><textarea id="p_notes"></textarea></div></div></form>`);
+  save.onclick=async()=>{const amount=Number(val('p_amount'));if(!val('p_invoice')||!amount||amount<=0){alert('Select an invoice and enter a valid amount.');return}
+   const id=val('p_invoice'),{error}=await db.from('payments').insert({invoice_id:id,amount,payment_method:val('p_method'),transaction_reference:val('p_ref'),payment_date:val('p_date')||null,notes:val('p_notes')});
+   if(error){alert(error.message);return}
+   const invRow=inv.find(x=>String(x.id)===id);if(invRow){const {data:ps}=await db.from('payments').select('amount').eq('invoice_id',id);const sum=(ps||[]).reduce((s,p)=>s+Number(p.amount||0),0);if(sum>=Number(invRow.total)){await db.from('invoices').update({status:'paid'}).eq('id',id)}}
+   closeModal();renderPage();
+  };
+ }
+ async function settings(v){
+  const {data,error}=await db.from('business_settings').select('*').eq('id',1).maybeSingle();if(error)throw error;
+  const x=data||{};v.innerHTML=head('Business settings','Update the business identity used in the admin workspace and invoice PDFs.')+`<div class="panel"><form id="settingsForm"><div class="form-grid">
+  ${settingField('Business name','business_name',x.business_name||'ImpactCraft')}${settingField('Tagline','tagline',x.tagline||'')}
+  ${settingField('Business email','email',x.email||'','email')}${settingField('Phone','phone',x.phone||'')}
+  ${settingField('Address','address',x.address||'')}${settingField('Logo image URL','logo_url',x.logo_url||'','url')}
+  </div><button class="btn gold" type="submit">Save business settings</button></form></div>`;
+  $('#settingsForm').onsubmit=async e=>{e.preventDefault();const payload={id:1,business_name:val('s_business_name'),tagline:val('s_tagline'),email:val('s_email'),phone:val('s_phone'),address:val('s_address'),logo_url:val('s_logo_url'),updated_at:new Date().toISOString()};const {error}=await db.from('business_settings').upsert(payload);if(error)alert(error.message);else alert('Business settings saved.')};
+ }
+ function settingField(label,id,value,type='text'){return `<div class="field"><label>${label}</label><input id="s_${id}" type="${type}" value="${esc(value)}"></div>`}
+ function account(v){v.innerHTML=head('Account & security','Manage your administrator sign-in session.')+`<div class="panel"><h3>Signed-in account</h3><p><b>Name:</b> ${esc(profile.full_name||'—')}</p><p><b>Email:</b> ${esc(currentUser.email||'—')}</p><p><b>Role:</b> ${pill(profile.role)}</p><button class="btn gold" id="changePass">Send password reset email</button><p class="notice">Password reset email requires the current page URL to be listed in Supabase Authentication → URL Configuration → Redirect URLs.</p></div><div class="panel"><h3>Security reminders</h3><ul><li>Keep the Supabase secret/service-role key out of this file.</li><li>Keep administrator RLS policies enabled.</li><li>Use a unique password and sign out on shared devices.</li></ul></div>`;
+  $('#changePass').onclick=async()=>{const {error}=await db.auth.resetPasswordForEmail(currentUser.email,{redirectTo:location.origin+location.pathname+'?reset=1'});alert(error?error.message:'Password reset email requested. Check your inbox and spam folder.')};
+ }
+ db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){currentUser=null;showAuth()}});
+ (async()=>{const params=new URLSearchParams(location.search);if(params.has('code')){await db.auth.exchangeCodeForSession(params.get('code'))}if(params.has('reset')){const newPass=prompt('Enter your new password (at least 8 characters):');if(newPass&&newPass.length>=8){const {error}=await db.auth.updateUser({password:newPass});alert(error?error.message:'Password updated.');}else if(newPass)alert('Use at least 8 characters.')}if(await checkAdmin())navigate('dashboard')})();
+})();
+</script>
+</body>
+</html>
